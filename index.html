@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Peluang Kemenangan Judi Bola & Parlay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: Aplikasi ini dirancang sebagai sebuah laporan interaktif satu halaman yang mendidik pengguna tentang probabilitas dalam taruhan olahraga. Strukturnya mengalir dari konsep paling sederhana (taruhan tunggal) ke yang lebih kompleks (parlay), menggunakan pendekatan 'learning journey'. Inti dari aplikasi ini adalah "Kalkulator Parlay Interaktif" yang memungkinkan pengguna secara langsung melihat bagaimana peluang kemenangan anjlok drastis dengan setiap tambahan pertandingan. Struktur ini dipilih karena paling efektif untuk mengubah konsep matematika abstrak (probabilitas majemuk) menjadi pengalaman yang nyata dan mudah dipahami, jauh lebih baik daripada sekadar membaca teks statis. Alur pengguna: Pengantar -> Memahami Odds Bandar -> Simulasi Parlay -> Realita Lapangan -> Peringatan. -->
+    <!-- Visualization & Content Choices: 1. Konsep 'Vig' Bandar: Disajikan sebagai perbandingan teks dinamis (HTML/JS) antara "Peluang Asli" dan "Peluang Bandar". Tujuannya untuk menginformasikan margin keuntungan bandar. 2. Probabilitas Parlay: Divisualisasikan melalui dua elemen yang terhubung: a) Kalkulator interaktif (HTML/JS) yang menampilkan angka peluang dan potensi bayaran. b) Grafik batang dinamis (Chart.js/Canvas) yang menunjukkan penurunan eksponensial peluang menang. Tujuan utamanya adalah untuk menunjukkan 'perubahan' dan 'hubungan' antara jumlah taruhan dan risiko. Interaksi 'tambah/hapus' membuat pengguna aktif belajar. Pilihan ini dibenarkan karena visualisasi dinamis jauh lebih berdampak dalam menunjukkan penurunan drastis daripada tabel atau teks. 3. Faktor Eksternal: Disajikan dalam kartu-kartu informasi (HTML/Tailwind) untuk 'mengorganisir' variabel-variabel dunia nyata yang memengaruhi hasil. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+    </style>
+</head>
+<body class="antialiased">
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-800">Membedah Peluang Kemenangan Judi Bola & Parlay</h1>
+            <p class="text-center text-gray-500 mt-1">Sebuah Analisis Probabilitas dan Risiko</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        
+        <section id="intro" class="mb-12">
+            <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-700 mb-3">Selamat Datang</h2>
+                <p class="text-gray-600 leading-relaxed">
+                    Aplikasi ini bukan panduan untuk berjudi, melainkan sebuah alat edukasi untuk memahami matematika di balik taruhan olahraga, khususnya parlay. Kita akan mengupas bagaimana peluang dihitung, mengapa parlay sangat menggiurkan namun sangat sulit dimenangkan, dan apa saja faktor-faktor yang sering diabaikan. Tujuannya adalah agar Anda dapat membuat keputusan yang lebih cerdas dan memahami risiko yang ada.
+                </p>
+            </div>
+        </section>
+
+        <section id="single-bet" class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-6">Langkah 1: Memahami Taruhan Tunggal & Peran Bandar</h2>
+            <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                <p class="text-gray-600 mb-4">
+                    Bayangkan sebuah pertandingan dengan dua tim yang kekuatannya benar-benar seimbang. Secara teori, peluang menangnya adalah 50/50. Namun, bandar perlu mendapatkan keuntungan. Mereka melakukannya dengan mengambil sedikit margin yang disebut 'vig' atau 'juice'.
+                </p>
+                <div class="flex flex-col md:flex-row gap-4 text-center">
+                    <div class="flex-1 p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <h3 class="font-semibold text-lg text-green-800">Peluang Matematika Asli</h3>
+                        <p class="text-3xl font-bold text-green-600">50%</p>
+                        <p class="text-sm text-gray-500">Peluang murni tanpa margin.</p>
+                    </div>
+                    <div class="flex-1 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <h3 class="font-semibold text-lg text-red-800">Peluang yang Ditawarkan Bandar</h3>
+                        <p class="text-3xl font-bold text-red-600">~47.5%</p>
+                        <p class="text-sm text-gray-500">Setelah dipotong margin keuntungan bandar. Ini memastikan bandar tetap untung dalam jangka panjang, tidak peduli siapa yang menang.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="parlay" class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-2">Langkah 2: Keajaiban & Jebakan Taruhan Parlay</h2>
+            <p class="text-center text-gray-500 max-w-3xl mx-auto mb-6">
+                Parlay menggabungkan beberapa taruhan menjadi satu. Jika semua pilihan menang, hadiahnya besar. Namun, jika satu saja kalah, seluruh taruhan hangus. Peluang menang dihitung dengan mengalikan semua peluang taruhan. Mari kita simulasikan.
+            </p>
+            
+            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">Kalkulator Parlay Interaktif</h3>
+                        <p class="text-sm text-gray-600 mb-4">
+                            Klik tombol 'Tambah Pertandingan' untuk menambahkan taruhan ke kupon parlay Anda. Perhatikan bagaimana peluang kemenangan menurun drastis dan potensi bayaran meningkat secara eksponensial. (Simulasi ini mengasumsikan setiap pertandingan punya peluang 50%).
+                        </p>
+                        <div class="flex space-x-4 mb-6">
+                            <button id="addMatchBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300">
+                                Tambah Pertandingan
+                            </button>
+                            <button id="resetBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition-colors duration-300">
+                                Reset
+                            </button>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                                <span class="font-semibold text-gray-700">Jumlah Pertandingan:</span>
+                                <span id="matchCount" class="text-2xl font-bold text-blue-600">0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                                <span class="font-semibold text-gray-700">Peluang Menang:</span>
+                                <span id="winProbability" class="text-2xl font-bold text-green-600">N/A</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                                <span class="font-semibold text-gray-700">Potensi Bayaran (dari 10rb):</span>
+                                <span id="payout" class="text-2xl font-bold text-yellow-600">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full">
+                         <h3 class="text-xl font-semibold mb-4 text-gray-700 text-center">Visualisasi Penurunan Peluang</h3>
+                        <div class="chart-container">
+                            <canvas id="probabilityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reality" class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-6">Langkah 3: Realitas di Lapangan</h2>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="font-semibold text-lg mb-2 text-gray-700"> Faktor Acak & Keberuntungan</h3>
+                    <p class="text-gray-600 text-sm">Bola itu bundar. Pantulan tak terduga, keputusan wasit yang kontroversial, atau gol di menit akhir bisa membalikkan hasil yang paling diprediksi sekalipun.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="font-semibold text-lg mb-2 text-gray-700">Kondisi Tim & Pemain</h3>
+                    <p class="text-gray-600 text-sm">Cedera pemain kunci, kelelahan akibat jadwal padat, atau bahkan masalah internal tim adalah variabel yang tidak bisa dihitung oleh statistik manapun.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="font-semibold text-lg mb-2 text-gray-700">Informasi yang Asimetris</h3>
+                    <p class="text-gray-600 text-sm">Bandar memiliki akses ke data, model statistik, dan analis ahli yang jauh lebih canggih daripada petaruh biasa. Mereka selalu selangkah di depan.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="conclusion">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-6">Kesimpulan & Peringatan Keras</h2>
+            <div class="max-w-3xl mx-auto bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
+                <h3 class="text-xl font-semibold text-yellow-800 mb-3">Pikirkan Baik-Baik</h3>
+                <p class="text-yellow-700 leading-relaxed mb-4">
+                    Taruhan parlay dirancang untuk sangat menarik dengan iming-iming hadiah besar, tetapi secara matematis, peluang untuk memenangkannya sangatlah kecil dan menurun drastis dengan setiap tambahan pertandingan. Ini adalah produk dengan margin keuntungan yang sangat tinggi bagi bandar.
+                </p>
+                <p class="font-semibold text-red-700">
+                    PERINGATAN: Berjudi dapat menyebabkan kecanduan. Jangan pernah bertaruh dengan uang yang Anda tidak siap untuk kehilangannya. Jika Anda atau seseorang yang Anda kenal memiliki masalah judi, segera cari bantuan profesional. Ini adalah hiburan berisiko tinggi, bukan cara untuk menghasilkan uang.
+                </p>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-gray-800 text-white mt-12 py-6">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2025 - Alat Edukasi Probabilitas. Dibuat untuk tujuan informasi saja.</p>
+        </div>
+    </footer>
+
+   <script src="script.mjs" type="module"></script>
+</body>
+</html>
